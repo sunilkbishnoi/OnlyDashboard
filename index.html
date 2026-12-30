@@ -312,10 +312,14 @@ function render(data) {
   document.getElementById("briefStatus").textContent = overall;
   document.getElementById("briefStatus").style.color = overall === 'CRITICAL' ? 'var(--crit)' : overall === 'HIGH' ? 'var(--high)' : overall === 'MEDIUM' ? 'var(--med)' : 'var(--low)';
 
-  if (currentData.summary?.total_assets_scanned != null) {
-    document.getElementById("reportSub").textContent = `Assets scanned: ${currentData.summary.total_assets_scanned} • Findings: ${currentData.summary.total_findings || 0}`;
-    document.getElementById("briefMeta").textContent = `Assets: ${currentData.summary.total_assets_scanned} • Services: ${currentData.summary.total_services_detected || 0}`;
-    document.getElementById("briefTime").textContent = `Generated: ${currentData.meta?.vuln_check_generated || currentData.meta?.generated || 'unknown'}`;
+  const summary = currentData.summary;
+  const assetCount = summary.total_assets_scanned ?? currentData.assets.length;
+  const findingCount = summary.total_findings ?? findings.length;
+  const generated = currentData.meta?.vuln_check_generated || currentData.meta?.generated || "unknown";
+  document.getElementById("briefMeta").textContent = `Assets: ${assetCount} • Services: ${summary.total_services_detected ?? "unknown"}`;
+  document.getElementById("briefTime").textContent = `Generated: ${generated}`;
+  if (summary.total_assets_scanned != null) {
+    document.getElementById("reportSub").textContent = `Assets scanned: ${assetCount} • Findings: ${findingCount}`;
   }
 
   renderChart(counts);
